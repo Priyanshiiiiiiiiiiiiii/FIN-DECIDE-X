@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIN-DECIDE X | Pre-Launch Startup Decision Simulator & Liquidity Risk Engine</title>
+    <!-- Fonts & Plotly -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/static/plotly.min.js"></script>
+    <script>
+        if (typeof Plotly === 'undefined') {
+            const fallbackScript = document.createElement('script');
+            fallbackScript.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+            document.head.appendChild(fallbackScript);
+        }
+    </script>
+    <style>
+        :root {
+            --bg-base: #0B0F19;
+            --bg-surface: #111827;
+            --bg-card: #1A2234;
+            --border: #2D3748;
+            --border-focus: #3B82F6;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --accent-blue: #3B82F6;
+            --accent-cyan: #06B6D4;
+            --accent-green: #10B981;
+            --accent-amber: #F59E0B;
+            --accent-rose: #EF4444;
+            --accent-purple: #8B5CF6;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(180deg, #131B2E 0%, var(--bg-base) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563EB 0%, #06B6D4 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: white;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand-text h1 span.badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 2px 7px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .brand-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.4rem;
+            background: var(--bg-surface);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 7px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover { color: var(--text-main); }
+        .nav-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        main {
+            flex: 1;
+            padding: 1.25rem 2rem;
+            max-width: 1750px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Mode Switcher Banner */
+        .mode-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .mode-toggle-group {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .mode-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-toggle-btn.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* Archetype Selector Strip */
+        .archetype-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .archetype-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .archetype-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .archetype-card.active {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.08);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+        }
+
+        .archetype-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            letter-spacing: 0.05em;
+        }
+
+        .archetype-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-top: 0.2rem;
+        }
+
+        .archetype-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+            line-height: 1.3;
+        }
+
+        /* Confidence / Completeness Bar */
+        .completeness-banner {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+        }
+
+        .completeness-meter {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .meter-bar-bg {
+            width: 140px;
+            height: 8px;
+            background: #2D3748;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .meter-bar-fill {
+            height: 100%;
+            background: var(--accent-cyan);
+            width: 40%;
+            transition: width 0.3s ease;
+        }
+
+        /* Simulator Grid */
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            gap: 1.25rem;
+        }
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.15rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.9rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 0.85rem;
+        }
+
+        .input-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .input-val-badge {
+            font-family: var(--font-mono);
+            color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #2D3748;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #2563EB 0%, #06B6D4 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            margin-top: 0.75rem;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        /* 6 KPI Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-blue);
+        }
+
+        .kpi-card.danger::before { background: var(--accent-rose); }
+        .kpi-card.warning::before { background: var(--accent-amber); }
+        .kpi-card.success::before { background: var(--accent-green); }
+
+        .kpi-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .kpi-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Tooltip hint */
+        .tooltip-hint {
+            cursor: help;
+            color: var(--accent-cyan);
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .chart-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            min-height: 360px;
+        }
+
+        .chart-card.full-width {
+            grid-column: span 2;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .chart-subtitle {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 0.75rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            font-family: var(--font-mono);
+        }
+
+        th {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            text-align: right;
+            padding: 8px 10px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th:first-child, td:first-child { text-align: left; }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(45, 55, 72, 0.4);
+            text-align: right;
+        }
+
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .breach-pill {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-rose);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .safe-pill {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .be-row {
+            background: rgba(16, 185, 129, 0.07);
+            border-left: 3px solid var(--accent-green);
+        }
+
+        /* Provenance box */
+        .prov-box {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .prov-item h5 {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .prov-item p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .prov-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-bottom: 0.3rem;
+        }
+
+        .prov-tag.user { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .prov-tag.bench { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+        .prov-tag.dl { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+        .prov-tag.stress { background: rgba(239, 68, 68, 0.15); color: var(--accent-rose); }
+
+        /* Scenario Cards */
+        .scen-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .scen-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            position: relative;
+        }
+
+        .scen-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .scen-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .scen-badge.danger { background: rgba(239, 68, 68, 0.15); color: var(--accent-rose); }
+        .scen-badge.success { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+
+        .scen-metric-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(45, 55, 72, 0.4);
+        }
+
+        .scen-metric-label { color: var(--text-muted); }
+        .scen-metric-value { font-family: var(--font-mono); font-weight: 600; color: var(--text-main); }
+
+        .callout {
+            background: rgba(30, 41, 59, 0.5);
+            border-left: 4px solid var(--accent-blue);
+            padding: 1rem 1.25rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+        }
+
+        .callout.danger { border-left-color: var(--accent-rose); background: rgba(239, 68, 68, 0.08); }
+        .callout.success { border-left-color: var(--accent-green); background: rgba(16, 185, 129, 0.08); }
+        .callout.warning { border-left-color: var(--accent-amber); background: rgba(245, 158, 11, 0.08); }
+
+        .math-box {
+            background: #0D131F;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: #93C5FD;
+            margin: 0.75rem 0;
+            overflow-x: auto;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <div class="brand-logo">FX</div>
+            <div class="brand-text">
+                <h1>FIN-DECIDE X <span class="badge">Founder Edition</span></h1>
+                <p>Pre-Launch Startup Decision Simulator & Liquidity Risk Engine</p>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-btn active" onclick="switchTab('sim')">Startup Viability Simulator</button>
+            <button class="nav-btn" onclick="switchTab('scenarios')">Strategy Comparison Matrix</button>
+            <button class="nav-btn" onclick="switchTab('experiments')">DL Benchmarks & Experiments</button>
+            <button class="nav-btn" onclick="switchTab('methodology')">Methodology & Formulations</button>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- TAB 1: STARTUP VIABILITY SIMULATOR -->
+        <div id="tab-sim" class="tab-content active">
+
+            <!-- Mode Switcher Banner -->
+            <div class="mode-banner">
+                <div>
+                    <span style="font-size:0.85rem;font-weight:700;">Simulation Workflow Mode</span>
+                    <span style="font-size:0.75rem;color:var(--text-muted);margin-left:0.5rem;" id="mode-desc">
+                        Beginner Mode: Guided plain-English questions with illustrative defaults.
+                    </span>
+                </div>
+                <div class="mode-toggle-group">
+                    <button class="mode-toggle-btn active" id="btn-mode-beginner" onclick="setMode('beginner')">Beginner Mode</button>
+                    <button class="mode-toggle-btn" id="btn-mode-advanced" onclick="setMode('advanced')">Advanced Mode</button>
+                </div>
+            </div>
+
+            <!-- Archetype Selector Strip -->
+            <div class="archetype-strip" id="archetype-container">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Assumption Completeness & Reliability Banner -->
+            <div class="completeness-banner" id="completeness-banner">
+                <div class="completeness-meter">
+                    <span style="font-weight:700;" id="completeness-score-label">Assumption Reliability: 30%</span>
+                    <div class="meter-bar-bg">
+                        <div class="meter-bar-fill" id="meter-fill" style="width: 30%;"></div>
+                    </div>
+                    <span style="color:var(--accent-cyan);" id="confidence-level-text">Preliminary Simulation (Heavy Default Reliance)</span>
+                </div>
+                <div id="unconfirmed-warning" style="color:var(--accent-amber);font-size:0.75rem;">
+                    ⚠️ Unconfirmed: Rent & Pricing rely on illustrative defaults.
+                </div>
+            </div>
+
+            <div class="sim-grid">
+                
+                <!-- Inputs Column -->
+                <div>
+
+                    <!-- BEGINNER MODE FORM -->
+                    <div id="form-beginner" class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Guided Pre-Launch Questions</span>
+                            <span class="tooltip-hint" title="Simple plain-English inputs. Advanced assumptions are pre-set to verified industry benchmarks.">Help ℹ️</span>
+                        </div>
+
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <span>1. How much savings / capital do you have to start?</span>
+                                <span class="input-val-badge" id="b-val-cap">₹18.0 Lakhs</span>
+                            </div>
+                            <input type="range" id="b-param-cap" min="5" max="80" step="1" value="18" oninput="syncBeginnerToAdvanced('cap', this.value)">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <span>2. Upfront setup costs (Equipment, fit-out, licenses, deposit)?</span>
+                                <span class="input-val-badge" id="b-val-setup">₹7.5 Lakhs</span>
+                            </div>
+                            <input type="range" id="b-param-setup" min="1" max="40" step="0.5" value="7.5" oninput="syncBeginnerToAdvanced('setup', this.value)">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <span>3. Expected monthly fixed rent?</span>
+                                <span class="input-val-badge" id="b-val-rent">₹0.55 Lakhs</span>
+                            </div>
+                            <input type="range" id="b-param-rent" min="0.1" max="3.0" step="0.05" value="0.55" oninput="syncBeginnerToAdvanced('rent', this.value)">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <span>4. Total monthly salaries for your team?</span>
+                                <span class="input-val-badge" id="b-val-sal">₹0.85 Lakhs</span>
+                            </div>
+                            <input type="range" id="b-param-sal" min="0.2" max="4.0" step="0.05" value="0.85" oninput="syncBeginnerToAdvanced('sal', this.value)">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <span>5. Selling price per item / order / subscriber?</span>
+                                <span class="input-val-badge" id="b-val-price">₹350</span>
+                            </div>
+                            <input type="range" id="b-param-price" min="50" max="5000" step="50" value="350" oninput="syncBeginnerToAdvanced('price', this.value)">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="input-label-row">
+                                <span>6. Estimated customers / orders in Month 1?</span>
+                                <span class="input-val-badge" id="b-val-units">900 Units</span>
+                            </div>
+                            <input type="range" id="b-param-units" min="50" max="3000" step="50" value="900" oninput="syncBeginnerToAdvanced('units', this.value)">
+                        </div>
+
+                        <button class="btn-primary" onclick="executeStartupSimulation()">Run Preliminary Simulation</button>
+                    </div>
+
+                    <!-- ADVANCED MODE FORMS -->
+                    <div id="form-advanced" style="display:none;">
+                        <!-- Panel 1: Capital & Setup -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span class="panel-title">1. Capital & Upfront Setup</span>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Initial Founder Capital</span>
+                                    <span class="input-val-badge" id="val-init-cap">₹18.0 Lakhs</span>
+                                </div>
+                                <input type="range" id="param-init-cap" min="5" max="80" step="1" value="18" oninput="updateVal('val-init-cap', '₹' + this.value + ' Lakhs')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Minimum Survival Reserve</span>
+                                    <span class="input-val-badge" id="val-min-res">₹3.0 Lakhs</span>
+                                </div>
+                                <input type="range" id="param-min-res" min="1" max="20" step="0.5" value="3" oninput="updateVal('val-min-res', '₹' + this.value + ' Lakhs')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Upfront Setup / Fitout CapEx</span>
+                                    <span class="input-val-badge" id="val-setup">₹7.5 Lakhs</span>
+                                </div>
+                                <input type="range" id="param-setup" min="1" max="40" step="0.5" value="7.5" oninput="updateVal('val-setup', '₹' + this.value + ' Lakhs')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Pre-Launch Build Phase</span>
+                                    <span class="input-val-badge" id="val-delay">1 Month</span>
+                                </div>
+                                <input type="range" id="param-delay" min="0" max="4" step="1" value="1" oninput="updateVal('val-delay', this.value + ' Months')">
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Monthly Burn & Overheads -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span class="panel-title">2. Fixed Monthly Burn</span>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Monthly Commercial Rent</span>
+                                    <span class="input-val-badge" id="val-rent">₹0.55 Lakhs</span>
+                                </div>
+                                <input type="range" id="param-rent" min="0.1" max="3.0" step="0.05" value="0.55" oninput="updateVal('val-rent', '₹' + this.value + ' Lakhs')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Monthly Base Salaries</span>
+                                    <span class="input-val-badge" id="val-sal">₹0.85 Lakhs</span>
+                                </div>
+                                <input type="range" id="param-sal" min="0.2" max="4.0" step="0.05" value="0.85" oninput="updateVal('val-sal', '₹' + this.value + ' Lakhs')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Utilities, Tech & Misc OpEx</span>
+                                    <span class="input-val-badge" id="val-util">₹0.25 Lakhs</span>
+                                </div>
+                                <input type="range" id="param-util" min="0.05" max="1.0" step="0.05" value="0.25" oninput="updateVal('val-util', '₹' + this.value + ' Lakhs')">
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: Unit Economics & Demand -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span class="panel-title">3. Unit Economics & Demand</span>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Selling Price / Order Value</span>
+                                    <span class="input-val-badge" id="val-price">₹350</span>
+                                </div>
+                                <input type="range" id="param-price" min="50" max="5000" step="50" value="350" oninput="updateVal('val-price', '₹' + this.value)">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>COGS % (Direct Cost)</span>
+                                    <span class="input-val-badge" id="val-cogs">36%</span>
+                                </div>
+                                <input type="range" id="param-cogs" min="10" max="75" step="1" value="36" oninput="updateVal('val-cogs', this.value + '%')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Customer Acquisition Cost (CAC)</span>
+                                    <span class="input-val-badge" id="val-cac">₹110</span>
+                                </div>
+                                <input type="range" id="param-cac" min="20" max="3000" step="10" value="110" oninput="updateVal('val-cac', '₹' + this.value)">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Month 1 Orders / Units</span>
+                                    <span class="input-val-badge" id="val-units">900 Units</span>
+                                </div>
+                                <input type="range" id="param-units" min="50" max="3000" step="50" value="900" oninput="updateVal('val-units', this.value + ' Units')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Monthly Growth Rate</span>
+                                    <span class="input-val-badge" id="val-growth">+12%</span>
+                                </div>
+                                <input type="range" id="param-growth" min="0" max="35" step="1" value="12" oninput="updateVal('val-growth', '+' + this.value + '%')">
+                            </div>
+                        </div>
+
+                        <!-- Panel 4: Decisions & Financing -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span class="panel-title">4. Strategic Launch Decisions</span>
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;margin-bottom:0.5rem;">
+                                <span style="font-size:0.78rem;font-weight:600;color:var(--text-muted);">Stage Hiring (Add team gradually)</span>
+                                <input type="checkbox" id="param-staged-hiring" style="width:16px;height:16px;cursor:pointer;">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Debt Financing (% of Setup Cost)</span>
+                                    <span class="input-val-badge" id="val-debt-pct">0% (Bootstrap)</span>
+                                </div>
+                                <input type="range" id="param-debt-pct" min="0" max="80" step="10" value="0" oninput="updateVal('val-debt-pct', this.value + '%')">
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Projection Horizon</span>
+                                </div>
+                                <select id="param-horizon">
+                                    <option value="12" selected>12 Months</option>
+                                    <option value="18">18 Months</option>
+                                    <option value="24">24 Months</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-label-row">
+                                    <span>Forecasting Uncertainty Engine</span>
+                                </div>
+                                <select id="param-model">
+                                    <option value="Quantile_LSTM" selected>Quantile LSTM (Pinball Loss [P10-P90])</option>
+                                    <option value="Quantile_TCN">Quantile TCN (Dilated Causal)</option>
+                                    <option value="Holt_Winters_Statistical">Holt-Winters Statistical</option>
+                                    <option value="Seasonal_Naive">Seasonal-Naive Baseline</option>
+                                </select>
+                            </div>
+
+                            <button class="btn-primary" onclick="executeStartupSimulation()">Simulate Startup Viability</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Outputs Column -->
+                <div>
+                    <!-- 6 Rigorous KPI Cards -->
+                    <div class="kpi-row">
+                        <div class="kpi-card" id="card-cfo-be">
+                            <div class="kpi-label">
+                                <span>OCF Break-Even</span>
+                                <span class="tooltip-hint" title="Operating Cash-Flow Break-Even: Month when operating collections exceed day-to-day bills (CFO > 0).">ℹ️</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-cfo-be">--</div>
+                            <div class="kpi-sub">CFO > 0 (Operations)</div>
+                        </div>
+
+                        <div class="kpi-card" id="card-netcf-be">
+                            <div class="kpi-label">
+                                <span>Net CF Break-Even</span>
+                                <span class="tooltip-hint" title="Post-Investment Cash-Flow Break-Even: Month when net cash flow is positive after all fitout CapEx and loan repayments.">ℹ️</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-netcf-be">--</div>
+                            <div class="kpi-sub">Net CF > 0 (All In)</div>
+                        </div>
+
+                        <div class="kpi-card" id="card-pnl-be">
+                            <div class="kpi-label">
+                                <span>P&L Break-Even</span>
+                                <span class="tooltip-hint" title="Accounting Break-Even: Month when the business reports positive accounting Net Profit on the Income Statement.">ℹ️</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-pnl-be">--</div>
+                            <div class="kpi-sub">Net Profit > 0</div>
+                        </div>
+
+                        <div class="kpi-card" id="card-trough">
+                            <div class="kpi-label">
+                                <span>Cash Trough</span>
+                                <span class="tooltip-hint" title="Lowest end-of-month cash balance reached before revenues scale.">ℹ️</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-trough">--</div>
+                            <div class="kpi-sub" id="sub-trough">Lowest Cash Level</div>
+                        </div>
+
+                        <div class="kpi-card warning" id="card-funding-zero">
+                            <div class="kpi-label">
+                                <span>Insolvency Gap</span>
+                                <span class="tooltip-hint" title="Additional capital strictly required to prevent cash dipping below ₹0 (outright bankruptcy).">ℹ️</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-funding-zero">--</div>
+                            <div class="kpi-sub">To Avoid Cash < ₹0</div>
+                        </div>
+
+                        <div class="kpi-card warning" id="card-funding-res">
+                            <div class="kpi-label">
+                                <span>Reserve Safety Gap</span>
+                                <span class="tooltip-hint" title="Additional capital required to maintain your mandatory minimum safety buffer throughout the horizon.">ℹ️</span>
+                            </div>
+                            <div class="kpi-value" id="kpi-funding-res">--</div>
+                            <div class="kpi-sub">To Maintain Buffer</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">Ending Cash Balance vs. Safety Reserve</div>
+                                    <div class="chart-subtitle">Convention: End-of-month cash balance. Red dashed line is safety reserve.</div>
+                                </div>
+                            </div>
+                            <div id="chart-cash" style="height: 290px;"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">Demand & Revenue Ramp with 80% Quantile Fan</div>
+                                    <div class="chart-subtitle">Multi-quantile demand prediction intervals [P10 Bull, P90 Bear]</div>
+                                </div>
+                            </div>
+                            <div id="chart-rev" style="height: 290px;"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">Monthly Cash Flow Breakdown</div>
+                                    <div class="chart-subtitle">Operating (CFO), Setup/CapEx (CFI), Financing/EMI (CFF)</div>
+                                </div>
+                            </div>
+                            <div id="chart-cf" style="height: 290px;"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">Monte Carlo Liquidity Survival Fan (500 Runs)</div>
+                                    <div class="chart-subtitle">Stochastic distribution of ending cash (5th to 95th percentiles)</div>
+                                </div>
+                            </div>
+                            <div id="chart-fan" style="height: 290px;"></div>
+                        </div>
+
+                        <div class="chart-card full-width">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">Survival Tornado: Key Sensitivity Drivers</div>
+                                    <div class="chart-subtitle">Rank-ordered impact of key assumptions on Minimum Cash Balance (₹ Lakhs)</div>
+                                </div>
+                            </div>
+                            <div id="chart-tornado" style="height: 270px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3-Statement Schedule -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Projected Monthly Financial Schedule (₹ Lakhs)</span>
+                        </div>
+                        <div class="table-container">
+                            <table id="tbl-statements">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Revenue</th>
+                                        <th>COGS</th>
+                                        <th>Salaries</th>
+                                        <th>Rent</th>
+                                        <th>Total OpEx</th>
+                                        <th>Net Profit</th>
+                                        <th>CFO</th>
+                                        <th>CFI (Setup)</th>
+                                        <th>Ending Cash</th>
+                                        <th>Min Buffer</th>
+                                        <th>Runway</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Data Provenance Registry -->
+                        <div class="prov-box" id="prov-box-container">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: STRATEGY COMPARISON -->
+        <div id="tab-scenarios" class="tab-content">
+            <div class="callout">
+                <strong>Fair Benchmark Protocol:</strong> All 5 launch strategies are simulated against the <strong>identical underlying demand shock matrix (Seed: 2026)</strong>. Differences in cash trough and break-even are strictly driven by structural launch decisions.
+            </div>
+
+            <div class="scen-card-grid" id="canonical-cards-container"></div>
+
+            <div class="chart-card full-width" style="margin-bottom: 2rem;">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Comparative Cash Balance Trajectories Across Launch Strategies</div>
+                        <div class="chart-subtitle">Examines which launch approach preserves liquidity until break-even under common shocks</div>
+                    </div>
+                </div>
+                <div id="chart-scenario-compare" style="height: 400px;"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: EXPERIMENTS & EVIDENCE -->
+        <div id="tab-experiments" class="tab-content">
+            <div class="callout success">
+                <strong>Research Rigor & Deep Learning Evidence:</strong> FIN-DECIDE X proves that deep learning probabilistic forecasting provides measurable advantages over conventional deterministic spreadsheets.
+            </div>
+
+            <div class="panel" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <span class="panel-title">Experiment A: Forecasting Accuracy Benchmark (Chronological Test Set)</span>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-title">MAE & RMSE Comparison (Lower is Better)</div>
+                        <div id="chart-exp-a-errors" style="height: 280px;"></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-title">Interval Coverage PICP 80% (Nominal Target: 80%)</div>
+                        <div id="chart-exp-a-coverage" style="height: 280px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <span class="panel-title">Experiment B: Point vs. Probabilistic Liquidity Risk Assessment</span>
+                </div>
+                <div class="callout danger">
+                    <strong>Critical Research Finding:</strong> Deterministic point forecasts miss downside cash flow timing drag, falsely assuming solvency. Probabilistic modeling exposes tail reserve breaches.
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" id="exp-b-container"></div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Experiment C: Capital Resilience Trade-Offs</span>
+                    </div>
+                    <div id="chart-exp-c-scatter" style="height: 300px;"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Experiment D: Generalization to Out-of-Distribution Regimes</span>
+                    </div>
+                    <div id="chart-exp-d-bars" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: METHODOLOGY -->
+        <div id="tab-methodology" class="tab-content">
+            <div class="panel" style="margin-bottom: 1.5rem;">
+                <div class="panel-header">
+                    <span class="panel-title">Six-Layer Architecture for Startup Viability</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1rem;margin-top:1rem;">
+                    <div class="scen-box">
+                        <div class="scen-badge">Layer 1</div>
+                        <h4 style="margin: 0.4rem 0;">Sector & Econometric Data</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Empirical MSME operating ratios (COGS, DSO, DIO, DPO) and historical macroeconomic background time-series.</p>
+                    </div>
+                    <div class="scen-box">
+                        <div class="scen-badge">Layer 2</div>
+                        <h4 style="margin: 0.4rem 0;">Deep Learning Demand Layer</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Residual Quantile LSTM and Causal TCN forecasting volatility and adoption distribution.</p>
+                    </div>
+                    <div class="scen-box">
+                        <div class="scen-badge">Layer 3</div>
+                        <h4 style="margin: 0.4rem 0;">Probabilistic Uncertainty Layer</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Multi-quantile Pinball Loss constructing calibrated intervals [P10, P50, P90].</p>
+                    </div>
+                    <div class="scen-box">
+                        <div class="scen-badge">Layer 4</div>
+                        <h4 style="margin: 0.4rem 0;">Startup Financial Engine</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Explicit 3-statement model: P&L, Cash Flow, Working Capital, Debt Amortisation, and Break-Even timing.</p>
+                    </div>
+                    <div class="scen-box">
+                        <div class="scen-badge">Layer 5</div>
+                        <h4 style="margin: 0.4rem 0;">Monte Carlo & Tornado Engine</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">500 stochastic paths calculating breach probability, VaR95, and ranking top survival drivers.</p>
+                    </div>
+                    <div class="scen-box">
+                        <div class="scen-badge">Layer 6</div>
+                        <h4 style="margin: 0.4rem 0;">Founder Decision Cockpit</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Interactive UI with archetype presets, real-time sliders, Plotly fan charts, and strategy comparisons.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Auditable Mathematical Break-Even & Deficit Formulas</span>
+                </div>
+                
+                <h4 style="margin-top:0.5rem;">1. Four Separate Break-Even & Safety Indicators</h4>
+                <div class="math-box">
+                    \text{1. Operating Cash-Flow Break-Even:} \quad M_{\text{BE, OCF}} = \min \{ t \mid \text{CFO}_t > 0 \} <br>
+                    \text{2. Post-Investment Net Cash Break-Even:} \quad M_{\text{BE, NetCF}} = \min \{ t \mid \text{CFO}_t + \text{CFI}_t + \text{CFF}_t > 0 \} <br>
+                    \text{3. Accounting P&L Break-Even:} \quad M_{\text{BE, P&L}} = \min \{ t \mid \text{Net Profit}_t > 0 \} <br>
+                    \text{4. Minimum-Reserve Safety:} \quad \min_{t} \text{Ending Cash}_t \ge \text{Reserve}_{\min}
+                </div>
+
+                <h4 style="margin-top:1rem;">2. Dual Additional Funding Deficit Calculations</h4>
+                <div class="math-box">
+                    \text{Capital Needed to Prevent Outright Insolvency (Negative Cash):} \quad \Delta_{\text{insolvency}} = \max\left(0, -\min_{t} \text{Ending Cash}_t\right) <br>
+                    \text{Capital Needed to Maintain Required Reserve Buffer:} \quad \Delta_{\text{reserve}} = \max\left(0, \text{Reserve}_{\min} - \min_{t} \text{Ending Cash}_t\right)
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        FIN-DECIDE X &bull; Pre-Launch Corporate & Startup Financial Decision Simulator &bull; Research-Driven FinTech System
+    </footer>
+
+    <script>
+        let cachedPresets = null;
+        let cachedExperiments = null;
+        let currentArchetype = "cloud_kitchen";
+        let currentMode = "beginner"; // 'beginner' or 'advanced'
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btn-mode-beginner').classList.toggle('active', mode === 'beginner');
+            document.getElementById('btn-mode-advanced').classList.toggle('active', mode === 'advanced');
+
+            document.getElementById('form-beginner').style.display = mode === 'beginner' ? 'block' : 'none';
+            document.getElementById('form-advanced').style.display = mode === 'advanced' ? 'block' : 'none';
+
+            document.getElementById('mode-desc').innerText = mode === 'beginner' 
+                ? "Beginner Mode: Guided plain-English questions with illustrative defaults."
+                : "Advanced Mode: Full editable financial parameters and operational assumptions.";
+        }
+
+        function syncBeginnerToAdvanced(field, val) {
+            if (field === 'cap') {
+                document.getElementById('b-val-cap').innerText = '₹' + val + ' Lakhs';
+                document.getElementById('param-init-cap').value = val;
+                document.getElementById('val-init-cap').innerText = '₹' + val + ' Lakhs';
+            } else if (field === 'setup') {
+                document.getElementById('b-val-setup').innerText = '₹' + val + ' Lakhs';
+                document.getElementById('param-setup').value = val;
+                document.getElementById('val-setup').innerText = '₹' + val + ' Lakhs';
+            } else if (field === 'rent') {
+                document.getElementById('b-val-rent').innerText = '₹' + val + ' Lakhs';
+                document.getElementById('param-rent').value = val;
+                document.getElementById('val-rent').innerText = '₹' + val + ' Lakhs';
+            } else if (field === 'sal') {
+                document.getElementById('b-val-sal').innerText = '₹' + val + ' Lakhs';
+                document.getElementById('param-sal').value = val;
+                document.getElementById('val-sal').innerText = '₹' + val + ' Lakhs';
+            } else if (field === 'price') {
+                document.getElementById('b-val-price').innerText = '₹' + val;
+                document.getElementById('param-price').value = val;
+                document.getElementById('val-price').innerText = '₹' + val;
+            } else if (field === 'units') {
+                document.getElementById('b-val-units').innerText = val + ' Units';
+                document.getElementById('param-units').value = val;
+                document.getElementById('val-units').innerText = val + ' Units';
+            }
+        }
+
+        function updateVal(id, text) {
+            document.getElementById(id).innerText = text;
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabId === 'scenarios') {
+                loadCanonicalScenarios();
+            } else if (tabId === 'experiments' && cachedExperiments) {
+                renderExperimentCharts();
+            }
+        }
+
+        async function initApp() {
+            try {
+                const [presRes, expRes] = await Promise.all([
+                    fetch('/api/presets'),
+                    fetch('/api/experiments')
+                ]);
+                cachedPresets = await presRes.json();
+                cachedExperiments = await expRes.json();
+
+                renderArchetypeCards();
+                selectArchetype("cloud_kitchen");
+            } catch (err) {
+                console.error("Initialization error:", err);
+            }
+        }
+
+        function renderArchetypeCards() {
+            const container = document.getElementById('archetype-container');
+            container.innerHTML = '';
+
+            for (const [key, p] of Object.entries(cachedPresets)) {
+                const card = document.createElement('div');
+                card.className = `archetype-card ${key === currentArchetype ? 'active' : ''}`;
+                card.id = `arch-${key}`;
+                card.onclick = () => selectArchetype(key);
+                card.innerHTML = `
+                    <div class="archetype-tag">${p.category} &bull; Default</div>
+                    <div class="archetype-title">${p.name.split('/')[0]}</div>
+                    <div class="archetype-desc">${p.tagline}</div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function selectArchetype(key) {
+            currentArchetype = key;
+            document.querySelectorAll('.archetype-card').forEach(c => c.classList.remove('active'));
+            const el = document.getElementById(`arch-${key}`);
+            if (el) el.classList.add('active');
+
+            const p = cachedPresets[key];
+            if (!p) return;
+
+            // Advanced inputs
+            document.getElementById('param-init-cap').value = p.initial_capital;
+            document.getElementById('param-min-res').value = p.min_cash_reserve;
+            document.getElementById('param-setup').value = p.setup_costs;
+            document.getElementById('param-delay').value = p.launch_delay_months;
+            document.getElementById('param-rent').value = p.monthly_rent;
+            document.getElementById('param-sal').value = p.monthly_salaries;
+            document.getElementById('param-util').value = p.monthly_utilities_other;
+            document.getElementById('param-price').value = p.unit_price;
+            document.getElementById('param-cogs').value = Math.round(p.cogs_ratio * 100);
+            document.getElementById('param-cac').value = p.cac_per_customer;
+            document.getElementById('param-units').value = p.base_units_month1;
+            document.getElementById('param-growth').value = Math.round(p.monthly_growth_rate * 100);
+
+            // Beginner inputs
+            document.getElementById('b-param-cap').value = p.initial_capital;
+            document.getElementById('b-param-setup').value = p.setup_costs;
+            document.getElementById('b-param-rent').value = p.monthly_rent;
+            document.getElementById('b-param-sal').value = p.monthly_salaries;
+            document.getElementById('b-param-price').value = p.unit_price;
+            document.getElementById('b-param-units').value = p.base_units_month1;
+
+            // Update badge displays
+            updateVal('val-init-cap', '₹' + p.initial_capital + ' Lakhs');
+            updateVal('val-min-res', '₹' + p.min_cash_reserve + ' Lakhs');
+            updateVal('val-setup', '₹' + p.setup_costs + ' Lakhs');
+            updateVal('val-delay', p.launch_delay_months + ' Months');
+            updateVal('val-rent', '₹' + p.monthly_rent + ' Lakhs');
+            updateVal('val-sal', '₹' + p.monthly_salaries + ' Lakhs');
+            updateVal('val-util', '₹' + p.monthly_utilities_other + ' Lakhs');
+            updateVal('val-price', '₹' + p.unit_price);
+            updateVal('val-cogs', Math.round(p.cogs_ratio * 100) + '%');
+            updateVal('val-cac', '₹' + p.cac_per_customer);
+            updateVal('val-units', p.base_units_month1 + ' Units');
+            updateVal('val-growth', '+' + Math.round(p.monthly_growth_rate * 100) + '%');
+
+            updateVal('b-val-cap', '₹' + p.initial_capital + ' Lakhs');
+            updateVal('b-val-setup', '₹' + p.setup_costs + ' Lakhs');
+            updateVal('b-val-rent', '₹' + p.monthly_rent + ' Lakhs');
+            updateVal('b-val-sal', '₹' + p.monthly_salaries + ' Lakhs');
+            updateVal('b-val-price', '₹' + p.unit_price);
+            updateVal('b-val-units', p.base_units_month1 + ' Units');
+
+            executeStartupSimulation();
+        }
+
+        async function executeStartupSimulation() {
+            const p = cachedPresets[currentArchetype] || {};
+
+            const payload = {
+                archetype_id: currentArchetype,
+                initial_capital: parseFloat(document.getElementById('param-init-cap').value),
+                min_cash_reserve: parseFloat(document.getElementById('param-min-res').value),
+                setup_costs: parseFloat(document.getElementById('param-setup').value),
+                monthly_rent: parseFloat(document.getElementById('param-rent').value),
+                monthly_salaries: parseFloat(document.getElementById('param-sal').value),
+                monthly_utilities_other: parseFloat(document.getElementById('param-util').value),
+                unit_price: parseFloat(document.getElementById('param-price').value),
+                cogs_ratio: parseFloat(document.getElementById('param-cogs').value) / 100.0,
+                cac_per_customer: parseFloat(document.getElementById('param-cac').value),
+                monthly_marketing_budget: p.monthly_marketing_budget || 0.45,
+                base_units_month1: parseInt(document.getElementById('param-units').value),
+                monthly_growth_rate: parseFloat(document.getElementById('param-growth').value) / 100.0,
+                launch_delay_months: parseInt(document.getElementById('param-delay').value),
+                is_staged_hiring: document.getElementById('param-staged-hiring').checked,
+                debt_fraction: parseFloat(document.getElementById('param-debt-pct').value) / 100.0,
+                debt_interest_rate: 11.5,
+                debt_tenure: 36,
+                dso_days: p.dso_days || 7.0,
+                dio_days: p.dio_days || 15.0,
+                dpo_days: p.dpo_days || 21.0,
+                horizon_months: parseInt(document.getElementById('param-horizon').value),
+                model_choice: document.getElementById('param-model').value
+            };
+
+            try {
+                const res = await fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                renderSimulationResults(data);
+            } catch (err) {
+                console.error("Simulation error:", err);
+            }
+        }
+
+        function renderSimulationResults(data) {
+            const k = data.kpis;
+            const st = data.financial_statements;
+            const comp = data.completeness_assessment;
+
+            // Completeness update
+            document.getElementById('completeness-score-label').innerText = `Assumption Reliability: ${comp.completeness_score_pct}%`;
+            document.getElementById('meter-fill').style.width = `${comp.completeness_score_pct}%`;
+            document.getElementById('confidence-level-text').innerText = comp.confidence_level;
+
+            const warnEl = document.getElementById('unconfirmed-warning');
+            if (comp.critical_unconfirmed_assumptions && comp.critical_unconfirmed_assumptions.length > 0) {
+                const top2 = comp.critical_unconfirmed_assumptions.slice(0, 2).map(c => c.field.replace('_', ' ')).join(', ');
+                warnEl.innerHTML = `⚠️ Unconfirmed: Relying on defaults for <strong>${top2}</strong>. Materially affects cash trough!`;
+            } else {
+                warnEl.innerHTML = `<span style="color:var(--accent-green);">✓ All high-materiality assumptions customized</span>`;
+            }
+
+            // 6 KPIs
+            document.getElementById('kpi-cfo-be').innerText = typeof k.break_even_cfo_month === 'number' ? 'Month ' + k.break_even_cfo_month : 'Not Reached';
+            document.getElementById('kpi-netcf-be').innerText = typeof k.break_even_net_cf_month === 'number' ? 'Month ' + k.break_even_net_cf_month : 'Not Reached';
+            document.getElementById('kpi-pnl-be').innerText = typeof k.break_even_pnl_month === 'number' ? 'Month ' + k.break_even_pnl_month : 'Not Reached';
+            
+            document.getElementById('kpi-trough').innerText = '₹' + k.min_ending_cash + 'L';
+            document.getElementById('sub-trough').innerText = 'Occurs in M' + k.min_cash_month;
+
+            // Insolvency gap (< 0)
+            const fZeroEl = document.getElementById('kpi-funding-zero');
+            if (k.funding_needed_to_prevent_negative_cash > 0) {
+                fZeroEl.innerText = '₹' + k.funding_needed_to_prevent_negative_cash + 'L';
+                document.getElementById('card-funding-zero').className = 'kpi-card danger';
+            } else {
+                fZeroEl.innerText = '₹0.0 (Solvent)';
+                document.getElementById('card-funding-zero').className = 'kpi-card success';
+            }
+
+            // Reserve gap (< Reserve)
+            const fResEl = document.getElementById('kpi-funding-res');
+            if (k.funding_needed_to_maintain_reserve > 0) {
+                fResEl.innerText = '₹' + k.funding_needed_to_maintain_reserve + 'L';
+                document.getElementById('card-funding-res').className = 'kpi-card warning';
+            } else {
+                fResEl.innerText = '₹0.0 (Safe)';
+                document.getElementById('card-funding-res').className = 'kpi-card success';
+            }
+
+            // Populate Table FIRST to ensure statements are immediately visible
+            const tbody = document.querySelector('#tbl-statements tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                for (let i = 0; i < st.months.length; i++) {
+                    const row = document.createElement('tr');
+                    const isZeroBreach = st.cash_breach_zero[i];
+                    const isResBreach = st.cash_breach_reserve[i];
+                    const isBE = (i + 1) === k.break_even_pnl_month;
+                    if (isBE) row.className = 'be-row';
+
+                    let badge = '<span class="safe-pill">SAFE</span>';
+                    if (isZeroBreach) {
+                        badge = `<span class="breach-pill">INSOLVENT (-₹${st.cash_deficit_zero[i]}L)</span>`;
+                    } else if (isResBreach) {
+                        badge = `<span class="breach-pill" style="color:var(--accent-amber);border-color:var(--accent-amber);">BUFFER BREACH (-₹${st.cash_deficit_reserve[i]}L)</span>`;
+                    } else if (isBE) {
+                        badge = '<span class="safe-pill">P&L BREAK-EVEN</span>';
+                    }
+                    
+                    row.innerHTML = `
+                        <td><strong>M${st.months[i]}</strong></td>
+                        <td>₹${st.revenue[i]}</td>
+                        <td>₹${st.cogs[i]}</td>
+                        <td>₹${st.salaries[i]}</td>
+                        <td>₹${st.rent[i]}</td>
+                        <td>₹${st.total_opex[i]}</td>
+                        <td style="color:${st.net_profit[i] >= 0 ? '#10B981' : '#EF4444'}">₹${st.net_profit[i]}</td>
+                        <td style="color:${st.cfo[i] >= 0 ? '#10B981' : '#EF4444'}">₹${st.cfo[i]}</td>
+                        <td>₹${st.cfi[i]}</td>
+                        <td style="font-weight:700;color:${isZeroBreach ? '#EF4444' : (isResBreach ? '#F59E0B' : '#60A5FA')}">₹${st.ending_cash[i]}</td>
+                        <td>₹${st.min_cash_reserve[i]}</td>
+                        <td>${st.cash_runway_months[i]} mos</td>
+                        <td>${badge}</td>
+                    `;
+                    tbody.appendChild(row);
+                }
+            }
+
+            // Populate Data Provenance
+            const provBox = document.getElementById('prov-box-container');
+            if (provBox && data.data_provenance) {
+                provBox.innerHTML = '';
+                data.data_provenance.forEach(item => {
+                    const tagClass = item.type.includes('USER') ? 'user' : (item.type.includes('BENCH') ? 'bench' : (item.type.includes('DEEP') ? 'dl' : 'stress'));
+                    const div = document.createElement('div');
+                    div.className = 'prov-item';
+                    div.innerHTML = `
+                        <span class="prov-tag ${tagClass}">${item.type}</span>
+                        <h5>${item.category}</h5>
+                        <p>${item.description}</p>
+                    `;
+                    provBox.appendChild(div);
+                });
+            }
+
+            // Dark theme layout
+            const darkLayout = {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                font: { family: 'Plus Jakarta Sans', color: '#9CA3AF', size: 10 },
+                margin: { l: 45, r: 25, t: 30, b: 40 },
+                xaxis: { gridcolor: '#1F2937' },
+                yaxis: { gridcolor: '#1F2937' },
+                legend: { orientation: 'h', y: -0.25, font: { size: 9 } }
+            };
+
+            const months = st.months.map(m => 'M' + m);
+
+            function plotCharts() {
+                if (typeof Plotly === 'undefined') {
+                    console.warn("Plotly is still loading, waiting...");
+                    setTimeout(plotCharts, 300);
+                    return;
+                }
+
+                // Chart 1: Ending Cash Balance vs Reserve
+                try {
+                    Plotly.newPlot('chart-cash', [
+                        {
+                            x: months, y: st.ending_cash,
+                            name: 'Projected End-of-Month Cash',
+                            line: { color: '#3B82F6', width: 3 },
+                            marker: { size: 6, color: '#60A5FA' },
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: st.min_cash_reserve,
+                            name: 'Survival Safety Buffer',
+                            line: { color: '#EF4444', dash: 'dash', width: 2 },
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: Array(months.length).fill(0.0),
+                            name: 'Insolvency Line (₹0)',
+                            line: { color: '#9CA3AF', dash: 'dot', width: 1.5 },
+                            type: 'scatter'
+                        }
+                    ], {
+                        ...darkLayout,
+                        yaxis: { title: '₹ Lakhs', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch (e) { console.error("Error plotting chart-cash:", e); }
+
+                // Chart 2: Demand & Revenue Ramp with Quantile Fan
+                try {
+                    const d = data.demand_forecast_bounds;
+                    Plotly.newPlot('chart-rev', [
+                        {
+                            x: months, y: d.p90_units,
+                            name: 'Bull Adoption (P90)',
+                            line: { width: 0 },
+                            showlegend: false,
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: d.p10_units,
+                            name: '80% Probabilistic Demand Fan',
+                            fill: 'tonexty',
+                            fillcolor: 'rgba(6, 182, 212, 0.15)',
+                            line: { width: 0 },
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: d.p50_units,
+                            name: 'Expected Orders / Customers',
+                            line: { color: '#06B6D4', width: 2.5 },
+                            type: 'scatter'
+                        }
+                    ], {
+                        ...darkLayout,
+                        yaxis: { title: 'Units / Orders Sold', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch (e) { console.error("Error plotting chart-rev:", e); }
+
+                // Chart 3: Cash Flow Components
+                try {
+                    Plotly.newPlot('chart-cf', [
+                        {
+                            x: months, y: st.cfo,
+                            name: 'CFO (Operating Cash)',
+                            type: 'bar',
+                            marker: { color: '#10B981' }
+                        },
+                        {
+                            x: months, y: st.cfi,
+                            name: 'CFI (Fitout / CapEx)',
+                            type: 'bar',
+                            marker: { color: '#EF4444' }
+                        },
+                        {
+                            x: months, y: st.cff,
+                            name: 'CFF (Loan / EMI)',
+                            type: 'bar',
+                            marker: { color: '#8B5CF6' }
+                        }
+                    ], {
+                        ...darkLayout,
+                        barmode: 'relative',
+                        yaxis: { title: '₹ Lakhs', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch (e) { console.error("Error plotting chart-cf:", e); }
+
+                // Chart 4: Monte Carlo Distribution Fan
+                try {
+                    const p = data.probabilistic_distribution.cash_percentiles;
+                    Plotly.newPlot('chart-fan', [
+                        {
+                            x: months, y: p.p95,
+                            name: '95th Percentile',
+                            line: { width: 0 },
+                            showlegend: false,
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: p.p5,
+                            name: '90% Survival Zone [P5-P95]',
+                            fill: 'tonexty',
+                            fillcolor: 'rgba(139, 92, 246, 0.15)',
+                            line: { width: 0 },
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: p.p75,
+                            name: '75th Percentile',
+                            line: { width: 0 },
+                            showlegend: false,
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: p.p25,
+                            name: '50% Core Interquartile',
+                            fill: 'tonexty',
+                            fillcolor: 'rgba(139, 92, 246, 0.3)',
+                            line: { width: 0 },
+                            type: 'scatter'
+                        },
+                        {
+                            x: months, y: p.p50,
+                            name: 'Median Stochastic Path (P50)',
+                            line: { color: '#C084FC', width: 2.5 },
+                            type: 'scatter'
+                        }
+                    ], {
+                        ...darkLayout,
+                        yaxis: { title: 'Cash (₹ Lakhs)', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch (e) { console.error("Error plotting chart-fan:", e); }
+
+                // Chart 5: Tornado Sensitivity
+                try {
+                    const tornado = data.tornado_sensitivity;
+                    if (tornado && tornado.length > 0) {
+                        const params = tornado.map(t => t.parameter);
+                        const lows = tornado.map(t => t.min_cash_low);
+                        const highs = tornado.map(t => t.min_cash_high);
+
+                        Plotly.newPlot('chart-tornado', [
+                            {
+                                y: params, x: lows,
+                                name: 'Adverse Case',
+                                type: 'bar',
+                                orientation: 'h',
+                                marker: { color: '#EF4444' }
+                            },
+                            {
+                                y: params, x: highs,
+                                name: 'Favourable Case',
+                                type: 'bar',
+                                orientation: 'h',
+                                marker: { color: '#10B981' }
+                            }
+                        ], {
+                            ...darkLayout,
+                            barmode: 'overlay',
+                            xaxis: { title: 'Minimum Cash Buffer (₹ Lakhs)', gridcolor: '#1F2937' }
+                        }, {responsive: true});
+                    }
+                } catch (e) { console.error("Error plotting chart-tornado:", e); }
+            }
+
+            plotCharts();
+        }
+
+        async function loadCanonicalScenarios() {
+            try {
+                const res = await fetch(`/api/scenarios/canonical?archetype=${currentArchetype}`);
+                const scens = await res.json();
+                renderCanonicalScenarios(scens);
+            } catch (err) {
+                console.error("Failed loading canonical scenarios:", err);
+            }
+        }
+
+        function renderCanonicalScenarios(scens) {
+            const container = document.getElementById('canonical-cards-container');
+            container.innerHTML = '';
+
+            const traces = [];
+            const months = ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'];
+
+            const colors = {
+                'Scenario_A': '#3B82F6',
+                'Scenario_B': '#EF4444',
+                'Scenario_C': '#8B5CF6',
+                'Scenario_D': '#10B981',
+                'Scenario_E': '#F59E0B'
+            };
+
+            for (const [key, s] of Object.entries(scens)) {
+                const isDanger = s.cumulative_breach_prob_pct > 15;
+                const box = document.createElement('div');
+                box.className = 'scen-box';
+                box.innerHTML = `
+                    <div class="scen-box-header">
+                        <span class="scen-badge ${isDanger ? 'danger' : 'success'}">${key.replace('_', ' ')}</span>
+                        <span style="font-size:0.75rem;font-family:var(--font-mono);color:${isDanger ? '#EF4444' : '#10B981'};font-weight:700;">
+                            ${s.cumulative_breach_prob_pct}% Risk
+                        </span>
+                    </div>
+                    <h4 style="font-size:0.92rem;margin-bottom:0.3rem;">${s.name}</h4>
+                    <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem;min-height:44px;">${s.description}</p>
+                    <div class="scen-metric-row">
+                        <span class="scen-metric-label">OCF Break-Even:</span>
+                        <span class="scen-metric-value" style="color:#10B981;">Month ${s.break_even_cfo_month}</span>
+                    </div>
+                    <div class="scen-metric-row">
+                        <span class="scen-metric-label">P&L Break-Even:</span>
+                        <span class="scen-metric-value" style="color:#06B6D4;">Month ${s.break_even_pnl_month}</span>
+                    </div>
+                    <div class="scen-metric-row">
+                        <span class="scen-metric-label">Cash Trough:</span>
+                        <span class="scen-metric-value" style="color:${s.min_ending_cash < 3 ? '#EF4444' : '#60A5FA'}">₹${s.min_ending_cash}L (M${s.min_cash_month})</span>
+                    </div>
+                    <div class="scen-metric-row">
+                        <span class="scen-metric-label">Insolvency Gap:</span>
+                        <span class="scen-metric-value" style="color:${s.funding_needed_to_prevent_negative_cash > 0 ? '#EF4444' : '#10B981'};">₹${s.funding_needed_to_prevent_negative_cash}L</span>
+                    </div>
+                    <div class="scen-metric-row">
+                        <span class="scen-metric-label">Reserve Gap:</span>
+                        <span class="scen-metric-value" style="color:${s.funding_needed_to_maintain_reserve > 0 ? '#F59E0B' : '#10B981'};">₹${s.funding_needed_to_maintain_reserve}L</span>
+                    </div>
+                `;
+                container.appendChild(box);
+
+                traces.push({
+                    x: months,
+                    y: s.monthly_cash,
+                    name: s.name.split(':')[0],
+                    line: { color: colors[key], width: 2.5 },
+                    type: 'scatter'
+                });
+            }
+
+            const minRes = cachedPresets[currentArchetype]?.min_cash_reserve || 3.0;
+            traces.push({
+                x: months,
+                y: Array(12).fill(minRes),
+                name: `Survival Buffer (₹${minRes}L)`,
+                line: { color: '#EF4444', dash: 'dash', width: 2 },
+                type: 'scatter'
+            });
+
+            if (typeof Plotly !== 'undefined') {
+                try {
+                    Plotly.newPlot('chart-scenario-compare', traces, {
+                        paper_bgcolor: 'transparent',
+                        plot_bgcolor: 'transparent',
+                        font: { family: 'Plus Jakarta Sans', color: '#9CA3AF', size: 10 },
+                        margin: { l: 45, r: 25, t: 30, b: 40 },
+                        xaxis: { gridcolor: '#1F2937' },
+                        yaxis: { title: 'Ending Cash Balance (₹ Lakhs)', gridcolor: '#1F2937' },
+                        legend: { orientation: 'h', y: -0.2 }
+                    }, {responsive: true});
+                } catch(e) { console.error("Error plotting scenario compare:", e); }
+            }
+        }
+
+        function renderExperimentCharts() {
+            if (!cachedExperiments || !cachedExperiments.experiment_a) return;
+            const expA = cachedExperiments.experiment_a;
+            const models = ['Seasonal_Naive', 'Holt_Winters_Statistical', 'Quantile_LSTM', 'Quantile_TCN'];
+            const labels = ['Seasonal Naive', 'Holt-Winters', 'Quantile LSTM', 'Quantile TCN'];
+            const maes = models.map(m => expA[m].metrics.MAE);
+            const rmses = models.map(m => expA[m].metrics.RMSE);
+            const picps = models.map(m => expA[m].metrics.PICP_80_pct);
+
+            const darkLayout = {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                font: { family: 'Plus Jakarta Sans', color: '#9CA3AF', size: 10 },
+                margin: { l: 45, r: 25, t: 30, b: 40 },
+                xaxis: { gridcolor: '#1F2937' },
+                yaxis: { gridcolor: '#1F2937' }
+            };
+
+            if (typeof Plotly !== 'undefined') {
+                try {
+                    Plotly.newPlot('chart-exp-a-errors', [
+                        { x: labels, y: maes, name: 'MAE', type: 'bar', marker: { color: '#3B82F6' } },
+                        { x: labels, y: rmses, name: 'RMSE', type: 'bar', marker: { color: '#06B6D4' } }
+                    ], { ...darkLayout, barmode: 'group' }, {responsive: true});
+
+                    Plotly.newPlot('chart-exp-a-coverage', [
+                        { x: labels, y: picps, name: 'Observed Coverage %', type: 'bar', marker: { color: '#8B5CF6' } }
+                    ], {
+                        ...darkLayout,
+                        shapes: [{
+                            type: 'line', x0: -0.5, x1: 3.5, y0: 80, y1: 80,
+                            line: { color: '#EF4444', dash: 'dash', width: 2 }
+                        }],
+                        yaxis: { title: 'PICP % (Target: 80%)', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch(e) { console.error("Error plotting exp a:", e); }
+            }
+
+            // Exp B Side-by-Side
+            const b = cachedExperiments.experiment_b;
+            const containerB = document.getElementById('exp-b-container');
+            if (containerB && b) {
+                containerB.innerHTML = `
+                    <div class="scen-box" style="border-left: 4px solid var(--accent-rose);">
+                        <h4 style="margin-bottom:0.4rem;color:var(--accent-rose);">Deterministic Point Forecasting</h4>
+                        <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem;">Relies on single median point forecast ($P_{50}$).</p>
+                        <div class="scen-metric-row"><span class="scen-metric-label">Breaches Detected:</span><span class="scen-metric-value">${b.point_forecast_assessment.breach_count} Months</span></div>
+                        <div class="scen-metric-row"><span class="scen-metric-label">False Solvency Assurance:</span><span class="scen-metric-value" style="color:#EF4444;">YES (Fails under variance)</span></div>
+                        <div class="scen-metric-row"><span class="scen-metric-label">Brier Calibration Score:</span><span class="scen-metric-value">${b.point_forecast_assessment.brier_score}</span></div>
+                    </div>
+                    <div class="scen-box" style="border-left: 4px solid var(--accent-green);">
+                        <h4 style="margin-bottom:0.4rem;color:var(--accent-green);">Probabilistic Quantile Deep Learning</h4>
+                        <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem;">Models 80% prediction interval and 500 Monte Carlo paths.</p>
+                        <div class="scen-metric-row"><span class="scen-metric-label">Tail Breach Probability:</span><span class="scen-metric-value" style="color:#EF4444;">${b.probabilistic_assessment.cumulative_breach_probability_pct}%</span></div>
+                        <div class="scen-metric-row"><span class="scen-metric-label">VaR 95% Cash Floor:</span><span class="scen-metric-value">₹${b.probabilistic_assessment.var_95_min_cash}L</span></div>
+                        <div class="scen-metric-row"><span class="scen-metric-label">Brier Calibration Score:</span><span class="scen-metric-value" style="color:#10B981;">${b.probabilistic_assessment.brier_score}</span></div>
+                    </div>
+                `;
+            }
+
+            // Exp C Scatter
+            if (typeof Plotly !== 'undefined' && cachedExperiments.experiment_c) {
+                try {
+                    const scensC = cachedExperiments.experiment_c.scenarios;
+                    const sNames = Object.keys(scensC);
+                    const profits = sNames.map(k => scensC[k].total_net_profit_12m);
+                    const drags = sNames.map(k => scensC[k].liquidity_drag);
+
+                    Plotly.newPlot('chart-exp-c-scatter', [{
+                        x: drags, y: profits, text: sNames.map(k => k.replace('_', ' ')),
+                        mode: 'markers+text',
+                        textposition: 'top center',
+                        marker: { size: 12, color: ['#3B82F6', '#10B981', '#8B5CF6', '#06B6D4', '#EF4444'] }
+                    }], {
+                        ...darkLayout,
+                        xaxis: { title: 'Peak Liquidity Drag (₹ Lakhs)', gridcolor: '#1F2937' },
+                        yaxis: { title: '12M Net Profit (₹ Lakhs)', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch(e) { console.error("Error plotting exp c:", e); }
+            }
+
+            // Exp D Bars
+            if (typeof Plotly !== 'undefined' && cachedExperiments.experiment_d) {
+                try {
+                    const expD = cachedExperiments.experiment_d;
+                    const rNames = Object.keys(expD).map(k => expD[k].regime_name.replace('Regime ', 'R'));
+                    const immCash = Object.keys(expD).map(k => expD[k].scenario_a_immediate.min_cash);
+                    const gradCash = Object.keys(expD).map(k => expD[k].scenario_b_gradual.min_cash);
+
+                    Plotly.newPlot('chart-exp-d-bars', [
+                        { x: rNames, y: immCash, name: 'Scenario A (Immediate)', type: 'bar', marker: { color: '#EF4444' } },
+                        { x: rNames, y: gradCash, name: 'Scenario B (Gradual)', type: 'bar', marker: { color: '#10B981' } }
+                    ], {
+                        ...darkLayout,
+                        barmode: 'group',
+                        yaxis: { title: 'Min Cash Buffer (₹ Lakhs)', gridcolor: '#1F2937' }
+                    }, {responsive: true});
+                } catch(e) { console.error("Error plotting exp d:", e); }
+            }
+            }, {responsive: true});
+        }
+
+        // Initialize on page load
+        initApp();
+    </script>
+</body>
+</html>

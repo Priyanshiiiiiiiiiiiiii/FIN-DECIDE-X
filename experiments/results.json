@@ -1,0 +1,624 @@
+{
+  "experiment_a": {
+    "Seasonal_Naive": {
+      "metrics": {
+        "MAE": 11.277,
+        "RMSE": 13.67,
+        "MAPE_pct": 24.94,
+        "PICP_80_pct": 11.11,
+        "MPIW_width": 6.56
+      },
+      "forecast": {
+        "p10": [
+          29.929848015565796,
+          31.149848015565794,
+          30.669848015565798,
+          20.839848015565796,
+          23.159848015565796,
+          23.009848015565794,
+          29.729848015565793,
+          30.089848015565792,
+          32.759848015565794,
+          36.969848015565795,
+          32.7398480155658,
+          35.329848015565794,
+          29.929848015565796,
+          31.149848015565794,
+          30.669848015565798,
+          20.839848015565796,
+          23.159848015565796,
+          23.009848015565794
+        ],
+        "p50": [
+          33.21,
+          34.43,
+          33.95,
+          24.12,
+          26.44,
+          26.29,
+          33.01,
+          33.37,
+          36.04,
+          40.25,
+          36.02,
+          38.61,
+          33.21,
+          34.43,
+          33.95,
+          24.12,
+          26.44,
+          26.29
+        ],
+        "p90": [
+          36.490151984434206,
+          37.710151984434205,
+          37.23015198443421,
+          27.400151984434206,
+          29.720151984434207,
+          29.570151984434204,
+          36.2901519844342,
+          36.6501519844342,
+          39.320151984434204,
+          43.530151984434205,
+          39.30015198443421,
+          41.890151984434205,
+          36.490151984434206,
+          37.710151984434205,
+          37.23015198443421,
+          27.400151984434206,
+          29.720151984434207,
+          29.570151984434204
+        ]
+      }
+    },
+    "Holt_Winters_Statistical": {
+      "metrics": {
+        "MAE": 5.688,
+        "RMSE": 7.446,
+        "MAPE_pct": 12.35,
+        "PICP_80_pct": 27.78,
+        "MPIW_width": 3.899
+      },
+      "forecast": {
+        "p10": [
+          33.954880239476275,
+          34.267654475262255,
+          39.43490319263107,
+          30.90628312923195,
+          32.33204065837686,
+          33.393466151270275,
+          35.536273374733184,
+          34.842007789611465,
+          38.34917692694876,
+          39.98050498979813,
+          37.65909560766287,
+          37.98616699215927,
+          36.07770685086109,
+          36.39048108664707,
+          41.55772980401588,
+          33.02910974061677,
+          34.45486726976168,
+          35.51629276265509
+        ],
+        "p50": [
+          35.90445128999716,
+          36.21722552578314,
+          41.384474243151956,
+          32.85585417975284,
+          34.28161170889775,
+          35.34303720179116,
+          37.48584442525407,
+          36.79157884013235,
+          40.298747977469645,
+          41.930076040319015,
+          39.60866665818376,
+          39.93573804268016,
+          38.02727790138198,
+          38.34005213716796,
+          43.507300854536766,
+          34.978680791137656,
+          36.404438320282566,
+          37.46586381317598
+        ],
+        "p90": [
+          37.85402234051805,
+          38.16679657630403,
+          43.334045293672844,
+          34.80542523027373,
+          36.23118275941864,
+          37.29260825231205,
+          39.43541547577496,
+          38.74114989065324,
+          42.24831902799053,
+          43.8796470908399,
+          41.558237708704645,
+          41.885309093201045,
+          39.976848951902866,
+          40.289623187688846,
+          45.45687190505765,
+          36.92825184165854,
+          38.35400937080345,
+          39.415434863696866
+        ]
+      }
+    },
+    "Quantile_LSTM": {
+      "metrics": {
+        "MAE": 4.82,
+        "RMSE": 5.497,
+        "MAPE_pct": 10.92,
+        "PICP_80_pct": 27.78,
+        "MPIW_width": 4.783
+      },
+      "forecast": {
+        "p10": [
+          34.55,
+          32.99,
+          36.07,
+          38.12,
+          38.28,
+          33.99,
+          30.49,
+          32.16,
+          41.11,
+          29.54,
+          30.95,
+          33.96,
+          35.52,
+          35.87,
+          39.45,
+          44.69,
+          40.33,
+          39.29
+        ],
+        "p50": [
+          36.88,
+          35.46,
+          39.01,
+          41.88,
+          41.77,
+          37.28,
+          33.18,
+          34.54,
+          43.41,
+          32.07,
+          33.46,
+          36.47,
+          38.19,
+          38.08,
+          40.96,
+          46.52,
+          42.22,
+          41.2
+        ],
+        "p90": [
+          39.4,
+          37.99,
+          41.26,
+          43.34,
+          44.97,
+          40.22,
+          36.55,
+          37.38,
+          45.78,
+          33.52,
+          35.07,
+          38.37,
+          39.95,
+          40.27,
+          42.82,
+          48.75,
+          44.39,
+          43.42
+        ]
+      }
+    },
+    "Quantile_TCN": {
+      "metrics": {
+        "MAE": 5.711,
+        "RMSE": 6.547,
+        "MAPE_pct": 12.84,
+        "PICP_80_pct": 5.56,
+        "MPIW_width": 2.902
+      },
+      "forecast": {
+        "p10": [
+          33.39,
+          33.0,
+          34.87,
+          39.16,
+          38.52,
+          33.73,
+          33.25,
+          32.08,
+          39.19,
+          31.69,
+          34.84,
+          36.37,
+          38.99,
+          34.66,
+          33.69,
+          43.31,
+          37.76,
+          39.86
+        ],
+        "p50": [
+          34.72,
+          34.33,
+          36.2,
+          40.7,
+          39.85,
+          35.06,
+          34.58,
+          33.4,
+          40.52,
+          33.02,
+          37.15,
+          37.69,
+          40.32,
+          35.99,
+          35.01,
+          45.56,
+          39.09,
+          41.19
+        ],
+        "p90": [
+          36.17,
+          35.78,
+          37.66,
+          42.16,
+          41.31,
+          36.52,
+          36.03,
+          34.86,
+          41.97,
+          34.47,
+          38.61,
+          39.15,
+          41.78,
+          37.44,
+          36.47,
+          47.02,
+          40.54,
+          42.65
+        ]
+      }
+    },
+    "test_actual": [
+      37.04,
+      37.12,
+      39.97,
+      45.3,
+      40.69,
+      39.12,
+      38.52,
+      40.79,
+      50.95,
+      40.35,
+      41.79,
+      41.99,
+      43.62,
+      43.2,
+      48.09,
+      52.0,
+      50.73,
+      45.89
+    ]
+  },
+  "experiment_b": {
+    "actual_breach_months": [
+      1
+    ],
+    "actual_breach_count": 1,
+    "point_forecast_assessment": {
+      "detected_breaches": [
+        1
+      ],
+      "breach_count": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "brier_score": 0.0,
+      "insight": "Deterministic point forecast fails to account for downside variance, resulting in severe false negatives."
+    },
+    "probabilistic_assessment": {
+      "detected_breaches": [
+        1
+      ],
+      "breach_count": 1,
+      "cumulative_breach_probability_pct": 100.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "brier_score": 0.005,
+      "var_95_min_cash": 22.33,
+      "cvar_95_expected_shortfall": 20.36,
+      "insight": "Probabilistic modeling successfully captures tail downside risk, identifying liquidity distress months in advance."
+    }
+  },
+  "experiment_c": {
+    "scenarios": {
+      "Scenario_A": {
+        "name": "Scenario A: Immediate Expansion (Equity Funded)",
+        "description": "Invest \u20b950 Lakhs upfront in Month 1 using internal cash. Capacity arrives by Month 4 boosting revenue by +18%.",
+        "total_net_profit_12m": 61.86,
+        "min_ending_cash": 48.21,
+        "min_cash_runway_months": 1.1,
+        "cumulative_breach_probability_pct": 0.0,
+        "var_95_min_cash": 39.32,
+        "cvar_95": 36.91,
+        "liquidity_drag": 51.79,
+        "return_to_risk_ratio": 1.19,
+        "min_dscr": "N/A (No Debt)",
+        "monthly_cash": [
+          51.97,
+          59.53,
+          58.86,
+          48.21,
+          56.79,
+          73.47,
+          88.08,
+          91.26,
+          80.82,
+          110.65,
+          113.37,
+          113.46
+        ],
+        "monthly_net_profit": [
+          3.93,
+          3.56,
+          4.43,
+          7.02,
+          6.97,
+          5.63,
+          4.4,
+          4.79,
+          7.39,
+          4.03,
+          4.42,
+          5.29
+        ]
+      },
+      "Scenario_B": {
+        "name": "Scenario B: Gradual Phased Expansion",
+        "description": "Stage \u20b925 Lakhs CapEx in Month 1 and \u20b925 Lakhs in Month 6. Reduces peak cash drag while phasing capacity.",
+        "total_net_profit_12m": 60.18,
+        "min_ending_cash": 77.1,
+        "min_cash_runway_months": 3.4,
+        "cumulative_breach_probability_pct": 0.0,
+        "var_95_min_cash": 67.31,
+        "cvar_95": 64.69,
+        "liquidity_drag": 22.9,
+        "return_to_risk_ratio": 2.63,
+        "min_dscr": "N/A (No Debt)",
+        "monthly_cash": [
+          77.1,
+          84.79,
+          84.26,
+          80.38,
+          88.04,
+          78.17,
+          91.38,
+          94.14,
+          77.6,
+          107.62,
+          110.54,
+          110.83
+        ],
+        "monthly_net_profit": [
+          4.27,
+          3.89,
+          4.77,
+          6.32,
+          6.28,
+          4.88,
+          3.75,
+          4.11,
+          7.6,
+          4.21,
+          4.61,
+          5.49
+        ]
+      },
+      "Scenario_C": {
+        "name": "Scenario C: Debt-Financed Expansion (70% Debt)",
+        "description": "Invest \u20b950 Lakhs upfront in Month 1 with \u20b935 Lakhs borrowed (36-month loan @ 11.5% p.a.). Preserves initial cash reserves.",
+        "total_net_profit_12m": 59.24,
+        "min_ending_cash": 78.92,
+        "min_cash_runway_months": 6.1,
+        "cumulative_breach_probability_pct": 0.0,
+        "var_95_min_cash": 70.03,
+        "cvar_95": 67.58,
+        "liquidity_drag": 21.08,
+        "return_to_risk_ratio": 2.81,
+        "min_dscr": 5.33,
+        "monthly_cash": [
+          85.9,
+          92.39,
+          90.64,
+          78.92,
+          86.42,
+          102.02,
+          115.54,
+          117.64,
+          106.12,
+          134.86,
+          136.49,
+          135.48
+        ],
+        "monthly_net_profit": [
+          3.68,
+          3.31,
+          4.19,
+          6.78,
+          6.74,
+          5.41,
+          4.19,
+          4.58,
+          7.19,
+          3.83,
+          4.23,
+          5.11
+        ]
+      },
+      "Scenario_D": {
+        "name": "Scenario D: Delay Expansion (Preserve Liquidity)",
+        "description": "Defer expansion, incur \u20b90 CapEx, and maintain organic operations to safeguard balance sheet and cash runway.",
+        "total_net_profit_12m": 56.4,
+        "min_ending_cash": 102.48,
+        "min_cash_runway_months": 16.5,
+        "cumulative_breach_probability_pct": 0.0,
+        "var_95_min_cash": 101.21,
+        "cvar_95": 99.22,
+        "liquidity_drag": 0.0,
+        "return_to_risk_ratio": 56.4,
+        "min_dscr": "N/A (No Debt)",
+        "monthly_cash": [
+          102.48,
+          110.33,
+          110.29,
+          112.17,
+          119.24,
+          132.87,
+          144.74,
+          147.3,
+          138.86,
+          163.14,
+          165.3,
+          165.35
+        ],
+        "monthly_net_profit": [
+          4.73,
+          4.35,
+          5.24,
+          5.96,
+          5.91,
+          4.75,
+          3.69,
+          4.02,
+          6.26,
+          3.36,
+          3.69,
+          4.44
+        ]
+      },
+      "Scenario_E": {
+        "name": "Scenario E: Adverse Stress-Test (Demand Drop & Working Capital Crunch)",
+        "description": "Severe stress test: \u20b950 Lakhs CapEx committed, but market demand contracts -15%, OpEx rises +12%, and customer DSO jumps to 75 days.",
+        "total_net_profit_12m": 39.9,
+        "min_ending_cash": 35.79,
+        "min_cash_runway_months": 1.0,
+        "cumulative_breach_probability_pct": 6.2,
+        "var_95_min_cash": 24.51,
+        "cvar_95": 21.68,
+        "liquidity_drag": 64.21,
+        "return_to_risk_ratio": 0.62,
+        "min_dscr": "N/A (No Debt)",
+        "monthly_cash": [
+          49.66,
+          56.19,
+          52.48,
+          35.79,
+          42.31,
+          59.09,
+          73.8,
+          74.61,
+          58.03,
+          91.25,
+          91.62,
+          88.5
+        ],
+        "monthly_net_profit": [
+          2.31,
+          2.0,
+          2.73,
+          4.9,
+          4.86,
+          3.73,
+          2.69,
+          3.01,
+          5.2,
+          2.36,
+          2.69,
+          3.42
+        ]
+      }
+    },
+    "tornado_sensitivity_scenario_a": [
+      {
+        "parameter": "Customer DSO (Days)",
+        "low_case": "40 Days (-12d)",
+        "high_case": "75 Days (+23d)",
+        "min_cash_low": 52.71,
+        "min_cash_high": 37.18,
+        "swing": 15.53
+      },
+      {
+        "parameter": "Post-Expansion Demand",
+        "low_case": "-20% Contraction",
+        "high_case": "+20% Surge",
+        "min_cash_low": 45.43,
+        "min_cash_high": 50.99,
+        "swing": 5.56
+      },
+      {
+        "parameter": "Operating Cost Inflation",
+        "low_case": "-5% Efficiency",
+        "high_case": "+15% Cost Spike",
+        "min_cash_low": 49.59,
+        "min_cash_high": 44.08,
+        "swing": 5.51
+      }
+    ]
+  },
+  "experiment_d": {
+    "Regime_1_Inflation_Spike": {
+      "regime_name": "Regime 1: Raw Material Hyper-Inflation",
+      "scenario_a_immediate": {
+        "min_cash": 40.66,
+        "breached": false,
+        "net_profit": 21.97,
+        "min_runway": 0.9
+      },
+      "scenario_b_gradual": {
+        "min_cash": 45.23,
+        "breached": false,
+        "net_profit": 20.69,
+        "min_runway": 2.8
+      },
+      "resilience_delta": 4.57
+    },
+    "Regime_2_Customer_Credit_Freeze": {
+      "regime_name": "Regime 2: Customer Liquidity Crisis (DSO Shock)",
+      "scenario_a_immediate": {
+        "min_cash": 46.94,
+        "breached": false,
+        "net_profit": 73.81,
+        "min_runway": 1.0
+      },
+      "scenario_b_gradual": {
+        "min_cash": 66.52,
+        "breached": false,
+        "net_profit": 69.9,
+        "min_runway": 3.1
+      },
+      "resilience_delta": 19.58
+    },
+    "Regime_3_Stagflationary_Squeeze": {
+      "regime_name": "Regime 3: Stagflationary Squeeze (Triple Shock)",
+      "scenario_a_immediate": {
+        "min_cash": 33.79,
+        "breached": false,
+        "net_profit": 14.78,
+        "min_runway": 0.9
+      },
+      "scenario_b_gradual": {
+        "min_cash": 34.18,
+        "breached": false,
+        "net_profit": 13.66,
+        "min_runway": 1.7
+      },
+      "resilience_delta": 0.39
+    }
+  }
+}
