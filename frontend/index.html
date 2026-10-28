@@ -672,6 +672,7 @@
             <button class="nav-btn" onclick="switchTab('scenarios')">Strategy Comparison Matrix</button>
             <button class="nav-btn" onclick="switchTab('experiments')">DL Benchmarks & Experiments</button>
             <button class="nav-btn" onclick="switchTab('methodology')">Methodology & Formulations</button>
+            <a href="/api/download/data" class="nav-btn" style="text-decoration:none;display:flex;align-items:center;gap:4px;color:var(--accent-cyan);border:1px solid rgba(6,182,212,0.3);background:rgba(6,182,212,0.08);" download="monthly_financials.csv">⬇️ Download Dataset (CSV)</a>
         </div>
     </header>
 
@@ -1908,7 +1909,6 @@
                     }, {responsive: true});
                 } catch(e) { console.error("Error plotting exp d:", e); }
             }
-            }, {responsive: true});
         }
 
         // Initialize on page load

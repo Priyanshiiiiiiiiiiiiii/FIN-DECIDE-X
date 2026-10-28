@@ -100,6 +100,22 @@ def get_experiments():
     return EXPERIMENT_RESULTS
 
 
+@app.get("/api/download/data")
+def download_monthly_financials():
+    """
+    Directly streams monthly_financials.csv as an attachment download for the user.
+    """
+    csv_path = os.path.join(BASE_DIR, "data", "monthly_financials.csv")
+    if os.path.exists(csv_path):
+        return FileResponse(
+            csv_path,
+            media_type="text/csv",
+            filename="monthly_financials.csv",
+            headers={"Content-Disposition": "attachment; filename=monthly_financials.csv"}
+        )
+    raise HTTPException(status_code=404, detail="Dataset file not found")
+
+
 @app.get("/api/scenarios/canonical")
 def get_canonical_scenarios(archetype: str = Query("cloud_kitchen")):
     """
